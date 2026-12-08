@@ -1,19 +1,26 @@
 """Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
-import json, re
+import json, os, re
 
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 def load(path="data/jobs.json"):
+    # A relative path that does not exist from the current folder is tried from the repo root.
+    if not os.path.isabs(path) and not os.path.exists(path):
+        alt = os.path.join(_ROOT, path)
+        if os.path.exists(alt):
+            path = alt
     with open(path) as f:
         return json.load(f)
 
 def normalize_city(city):
-    c = " ".join(city.split())
+    c = " ".join((city or "").split())
     return CITY_ALIASES.get(c.lower(), c.title())
 
 def min_years(experience):
     """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0."""
-    e = experience.lower()
+    e = (experience or "").lower()
     if "fresher" in e or "intern" in e:
         return 0
     nums = re.findall(r"\d+", e)

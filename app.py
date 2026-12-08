@@ -10,9 +10,16 @@ app = Flask(__name__)
 
 @app.get("/jobs")
 def jobs():
-    fresher = request.args.get("fresher", "true").strip().lower() not in ("false", "0", "no")
-    result = search(JOBS, city=request.args.get("city"), role_contains=request.args.get("q"), fresher_only=fresher)
+    flag = request.args.get("fresher", request.args.get("fresher_only", "true"))
+    fresher = flag.strip().lower() not in ("false", "0", "no")
+    q = request.args.get("q", request.args.get("role_contains"))
+    result = search(JOBS, city=request.args.get("city"), role_contains=q, fresher_only=fresher)
     return jsonify(result)
+
+@app.after_request
+def cors(resp):
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    return resp
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
