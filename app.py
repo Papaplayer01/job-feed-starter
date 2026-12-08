@@ -8,6 +8,15 @@ JOBS = load(os.path.join(HERE, "data", "jobs.json"))
 
 app = Flask(__name__)
 
+@app.get("/")
+def home():
+    return jsonify({
+        "service": "job-feed",
+        "endpoint": "/jobs",
+        "params": {"city": "e.g. Pune", "q": "text in the job title, e.g. analyst", "fresher": "false to include experienced roles"},
+        "example": "/jobs?city=Pune&q=analyst",
+    })
+
 @app.get("/jobs")
 def jobs():
     flag = request.args.get("fresher", request.args.get("fresher_only", "true"))
