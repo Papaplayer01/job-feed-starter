@@ -11,7 +11,8 @@ A small Python job feed for freshers. It cleans `data/jobs.json` (325 fictional 
     tests/test_search.py   extra tests for search() and the API
     NOTES.md               what broke, what changed, what was thrown away
     ISSUE.md               the original task
-    Procfile, requirements.txt   deployment files (gunicorn app:app)
+    pytest.ini, conftest.py   make `pytest -q` work from any folder
+Procfile, requirements.txt   deployment files (gunicorn app:app)
 
 ## Setup and run
 
@@ -26,6 +27,8 @@ On macOS, port 5000 is used by AirPlay Receiver, so use another port such as 500
 ## API
 
     GET /jobs?city=Pune&q=analyst
+
+(`GET /` returns a short JSON note pointing to `/jobs`.)
 
 | Parameter | Meaning | Default |
 |-----------|---------|---------|
@@ -63,7 +66,7 @@ Signature: `search(jobs, city=None, role_contains=None, fresher_only=True)`. It 
 2. Create a new Web Service on render.com from the repo.
 3. Build command: `pip install -r requirements.txt`
 4. Start command: `gunicorn app:app`
-5. Test: `https://<your-app>.onrender.com/jobs?city=Pune&q=analyst`
+5. Test: `https://job-feed-starter-xeiu.onrender.com/jobs?city=Pune&q=analyst`
 
 ## Notes
 
