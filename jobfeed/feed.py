@@ -21,14 +21,14 @@ def min_years(experience):
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""
-    y = min_years(job["experience"])
+    y = min_years(job.get("experience") or "")
     return y is not None and y <= 1
 
 def _key(job):
     # Same company + title + city, ignoring case, spacing and city aliases.
     # The url (and its utm_* tracking params) is deliberately not part of the key.
-    return tuple(" ".join(str(job[f]).split()).lower() for f in ("company", "title")) + (
-        normalize_city(job["city"]).lower(),
+    return tuple(" ".join(str(job.get(f) or "").split()).lower() for f in ("company", "title")) + (
+        normalize_city(job.get("city") or "").lower(),
     )
 
 def dedupe(jobs):
@@ -42,7 +42,7 @@ def dedupe(jobs):
     return out
 
 def _clean(jobs):
-    return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs)]
+    return [dict(j, city=normalize_city(j.get("city") or "")) for j in dedupe(jobs)]
 
 def fresher_feed(jobs):
     return [j for j in _clean(jobs) if is_fresher(j)]
@@ -62,5 +62,5 @@ def search(jobs, city=None, role_contains=None, fresher_only=True):
         out = [j for j in out if j["city"].lower() == want]
     if role_contains and role_contains.strip():
         needle = " ".join(role_contains.split()).lower()
-        out = [j for j in out if needle in " ".join(j["title"].split()).lower()]
-    return sorted(out, key=lambda j: (j["posted_on"], j["id"]), reverse=True)
+        out = [j for j in out if needle in " ".join((j.get("title") or "").split()).lower()]
+    return sorted(out, key=lambda j: (j.get("posted_on") or "", str(j.get("id") or "")), reverse=True)

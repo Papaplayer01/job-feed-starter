@@ -20,3 +20,10 @@ def test_endpoint():
     from app import app
     r = app.test_client().get("/jobs?city=Pune&q=analyst")
     assert r.status_code == 200 and r.get_json() == search(JOBS, "Pune", "analyst")
+
+def test_search_tolerates_minimal_dicts():
+    jobs = [{"company": "A", "title": "Data Analyst", "city": "pune", "experience": "0-2 yrs"},
+            {"company": "A", "title": "DATA ANALYST", "city": "Pune", "experience": "0-2 yrs"},
+            {"company": "B", "title": "Lead", "city": "Pune", "experience": "5+ years"}]
+    r = search(jobs, city="PUNE", role_contains="analyst")
+    assert len(r) == 1 and r[0]["city"] == "Pune"
